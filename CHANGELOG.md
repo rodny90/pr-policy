@@ -12,6 +12,12 @@ All notable changes to this project are documented here. The format follows
   (`openhands`), Google Jules (`google-labs-jules`), and Cline (`noreply@cline.bot`).
   Common first names such as "Jules" or the surname "Cline" still do not match.
 
+### Fixed
+
+- `pr-policy init` now recognises a requirement that mentions AI by name alone, such as
+  "Every PR must disclose AI involvement", instead of only matching phrases like "AI tools" or
+  "generative AI". The disclosure rule already accepted bare "AI" in ticked checkboxes.
+
 ## [0.3.0] - 2026-10-07
 
 ### Added

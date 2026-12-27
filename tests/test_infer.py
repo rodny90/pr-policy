@@ -185,6 +185,20 @@ def test_a_requirement_about_ai_enables_disclosure(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "sentence",
     [
+        # Wording from jiayaoqijia/cryptoskill CONTRIBUTING.md (GitHub code search, 2026-12-27).
+        "Every PR must disclose AI involvement using the PR template.",
+        "Please disclose any use of AI in your pull request.",
+        "All contributors must declare AI usage in the description.",
+    ],
+)
+def test_a_requirement_about_bare_ai_enables_disclosure(tmp_path: Path, sentence: str) -> None:
+    write_contributing(tmp_path, sentence + "\n")
+    assert signals_for(tmp_path)[("disclosure", "enabled")].value is True
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
         "Contributions that use generative AI must say so in the description.",
         "Please tell us if an LLM wrote part of the change.",
         "Disclose AI-generated code in the pull request.",
@@ -363,6 +377,7 @@ def test_a_prose_template_fails_when_the_section_is_deleted(tmp_path: Path) -> N
 
 # Everything `init` reacts to must be something the rule then recognises when ticked.
 INIT_TRIGGERS = [
+    "Every PR must disclose AI involvement.",
     "You must disclose generative AI use.",
     "Please say if AI-generated code is included.",
     "You should declare any AI tools you used.",
@@ -390,7 +405,7 @@ def test_the_rule_default_covers_the_vocabulary_init_uses() -> None:
     from pr_policy.infer import AI_MENTION
 
     assert DEFAULTS["disclosure"]["checkbox_patterns"] == list(DISCLOSURE_CHECKBOX_PATTERNS)
-    for sample in ["generative ai", "ai-generated", "ai tool", "ai assist", "ai help"]:
+    for sample in ["ai", "generative ai", "ai-generated", "ai tool", "ai assist", "ai help"]:
         assert AI_MENTION.search(sample)
         assert any(re.search(p, sample, re.IGNORECASE) for p in DISCLOSURE_CHECKBOX_PATTERNS)
 

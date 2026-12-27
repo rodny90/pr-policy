@@ -99,7 +99,7 @@ LEADING_MARKUP = re.compile(r"^(?:#{1,6}\s+|[-*+]\s+(?:\[[ xX]\]\s*)?|\d+[.)]\s+
 # rule then fails to recognise. tests/test_infer.py holds the two together.
 AI_MENTION = re.compile(
     r"\b(generative ai|ai[-\s]generated|ai (tool|assist|help)|llm|"
-    r"copilot|chatgpt|claude|codex)",
+    r"copilot|chatgpt|claude|codex|ai\b)",
     re.IGNORECASE,
 )
 
