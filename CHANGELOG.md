@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The README shows how to check a draft in a Git pre-push hook.
 - `attribution` recognises three more agent identities in commit trailers: OpenHands
   (`openhands`), Google Jules (`google-labs-jules`), and Cline (`noreply@cline.bot`).
   Common first names such as "Jules" or the surname "Cline" still do not match.
