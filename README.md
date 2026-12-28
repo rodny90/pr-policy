@@ -157,6 +157,46 @@ pr-policy
   3 warn
 ```
 
+### Check a draft with a Git pre-push hook
+
+You can check a draft before opening a pull request on any host. Run this
+from the repository root in a POSIX shell with `pr-policy` on PATH. Fetch
+the target branch first. This example checks one feature branch against
+`origin/main`, including its first push.
+
+In a disposable clone with the default hooks directory and no existing
+pre-push hook, save this as `.git/hooks/pre-push` with LF line endings.
+Git supplies one line per ref on stdin, so the draft body comes from a
+separate file.
+
+```sh
+#!/bin/sh
+while read -r local_ref local_oid remote_ref remote_oid; do
+    case "$local_ref" in refs/heads/*) ;; *) continue ;; esac
+    pr-policy check --strict --base origin/main --head "$local_oid" \
+        --title "${PR_TITLE:?set PR_TITLE}" --body-file "${PR_BODY_FILE:?set PR_BODY_FILE}" || exit $?
+done
+```
+
+With a local branch named `feature`, run the following in Git Bash on Windows:
+
+```sh
+printf '%s\n' 'Fixes #42. Reject empty input before parsing the document.' > .git/draft.md
+PR_TITLE='Reject empty input' PR_BODY_FILE=.git/draft.md git push origin feature
+```
+
+The CLI reads commits in `origin/main..feature` and compares files from the
+merge base. With `--strict`, an error finding blocks the push (exit 1 from
+the CLI). For example, set the template rule's severity to `error` and
+`min_body_chars` to 30, then try an empty draft. Warnings still pass.
+A setup error such as a missing body file
+also blocks the push (exit 2 from the CLI).
+
+The hook skips deletions, tags and sources outside `refs/heads/`. Push one
+branch at a time because all branches share one draft. Without a GitHub
+event, the CLI has no PR author or labels. It checks the draft you supply
+and cannot verify what you later submit.
+
 ### Replay it on past pull requests
 
 ```bash
